@@ -3,3 +3,8 @@ dist/
 .env
 .env.local
 .env.*.local
+
+# 桌面端构建产物
+release/
+desktop/build/
+desktop/config.json

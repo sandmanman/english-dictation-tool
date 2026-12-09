@@ -46,6 +46,11 @@ function messageFrom(error: unknown): string {
   return error instanceof Error ? error.message : String(error)
 }
 
+/** 用户在选择文件夹的对话框里点了取消，不算出错。 */
+function isCancelError(error: unknown): boolean {
+  return error instanceof DOMException && error.name === 'AbortError'
+}
+
 function plain<T>(value: T): T {
   return JSON.parse(JSON.stringify(value)) as T
 }
@@ -181,6 +186,7 @@ export function createAppStore(overrides: Partial<AppStoreDependencies> = {}) {
       const storage = await dependencies.selectFolder()
       return await connect(storage, true)
     } catch (error) {
+      if (isCancelError(error)) return false
       setError(error)
       return false
     }

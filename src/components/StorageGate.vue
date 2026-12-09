@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { isDesktopApp } from '../desktop/bridge'
+
 defineProps<{
   folderName: string
   needsPermission: boolean
@@ -9,6 +11,8 @@ defineEmits<{
   choose: []
   reconnect: []
 }>()
+
+const desktop = isDesktopApp()
 </script>
 
 <template>
@@ -32,15 +36,17 @@ defineEmits<{
         <div class="gate-step">
           <span>02</span>
           <div>
-            <strong>浏览器授权读写</strong>
-            <p>Edge 或 Chrome 会询问一次文件夹访问权限。</p>
+            <strong>{{ desktop ? '在系统窗口里选定文件夹' : '浏览器授权读写' }}</strong>
+            <p v-if="desktop">桌面版会弹出系统的文件夹选择窗口，选定后即可读写。</p>
+            <p v-else>Edge 或 Chrome 会询问一次文件夹访问权限。</p>
           </div>
         </div>
         <div class="gate-step">
           <span>03</span>
           <div>
             <strong>之后自动保存</strong>
-            <p>下一次打开时，只需重新确认文件夹权限。</p>
+            <p v-if="desktop">下次打开应用会自动恢复到该文件夹，不再重复授权。</p>
+            <p v-else>下一次打开时，只需重新确认文件夹权限。</p>
           </div>
         </div>
       </div>

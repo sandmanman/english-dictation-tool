@@ -1,3 +1,6 @@
+import { getDesktopBridge } from '../desktop/bridge'
+import { desktopRootOf, rememberedDesktopFolder, rememberDesktopFolder } from '../desktop/folderHandles'
+
 const DATABASE_NAME = 'english-dictation-tool'
 const STORE_NAME = 'folder-handles'
 const FOLDER_HANDLE_KEY = 'data-folder'
@@ -16,6 +19,9 @@ function openHandleDatabase(): Promise<IDBDatabase> {
 }
 
 export async function getSavedFolderHandle(): Promise<FileSystemDirectoryHandle | null> {
+  // 桌面版由主进程记住文件夹路径，无需 IndexedDB 存句柄。
+  if (getDesktopBridge()) return rememberedDesktopFolder()
+
   try {
     const database = await openHandleDatabase()
     return await new Promise<FileSystemDirectoryHandle | null>((resolve, reject) => {
@@ -31,6 +37,12 @@ export async function getSavedFolderHandle(): Promise<FileSystemDirectoryHandle 
 }
 
 export async function saveFolderHandle(handle: FileSystemDirectoryHandle): Promise<void> {
+  const desktopRoot = desktopRootOf(handle)
+  if (desktopRoot) {
+    await rememberDesktopFolder(desktopRoot)
+    return
+  }
+
   try {
     const database = await openHandleDatabase()
     await new Promise<void>((resolve, reject) => {

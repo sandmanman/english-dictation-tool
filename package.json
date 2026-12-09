@@ -1,11 +1,21 @@
 {
   "name": "english-dictation-tool",
+  "productName": "英文默写工具",
   "private": true,
-  "version": "0.1.0",
+  "version": "1.0.0",
+  "description": "本地优先的英文默写练习工具：题目录入、系统语音朗读、逐题书写、批改与错词本",
+  "author": "English Dictation",
   "type": "module",
+  "main": "desktop/main.cjs",
   "scripts": {
     "dev": "vite --host 127.0.0.1",
     "build": "vue-tsc -b && vite build",
+    "build:web": "vue-tsc -b && vite build",
+    "build:proxy": "rolldown server/ocrProxy.ts --format cjs --platform node --file desktop/build/ocrProxy.cjs",
+    "build:desktop": "node desktop/tools/embed-config.mjs && npm run build:web && npm run build:proxy",
+    "desktop": "npm run build:desktop && electron .",
+    "pack:win": "npm run build:desktop && electron-builder --win --dir",
+    "dist:win": "npm run build:desktop && electron-builder --win nsis",
     "test": "vitest run",
     "test:watch": "vitest"
   },
@@ -15,9 +25,55 @@
   "devDependencies": {
     "@types/node": "^26.6.6",
     "@vitejs/plugin-vue": "^6.0.11",
+    "electron": "^45.6.2",
+    "electron-builder": "^26.18.0",
     "typescript": "^6.0.3",
     "vite": "^8.3.8",
     "vitest": "^4.1.12",
     "vue-tsc": "^3.3.14"
+  },
+  "build": {
+    "appId": "com.englishdictation.desktop",
+    "productName": "英文默写工具",
+    "copyright": "Copyright © 2026 English Dictation",
+    "directories": {
+      "output": "release",
+      "buildResources": "build"
+    },
+    "files": [
+      "dist/**/*",
+      "desktop/**/*",
+      "!desktop/tools/**"
+    ],
+    "asar": true,
+    "win": {
+      "icon": "build/icon.ico",
+      "executableName": "EnglishDictation",
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "artifactName": "EnglishDictation-${version}-${arch}-Setup.${ext}"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowElevation": true,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "英文默写工具",
+      "uninstallDisplayName": "英文默写工具",
+      "deleteAppDataOnUninstall": false,
+      "installerLanguages": [
+        "zh_CN"
+      ],
+      "language": "2052",
+      "runAfterFinish": true
+    }
   }
 }
